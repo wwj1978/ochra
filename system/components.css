@@ -24,7 +24,8 @@
 
 [data-brand] ::selection { background: var(--ds-accent); color: var(--ds-on-accent); }
 
-[data-brand] a { color: var(--ds-accent-ink); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+/* :where keeps this weaker than any class a site puts on its own link. */
+:where([data-brand]) a { color: var(--ds-accent-ink); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
 [data-brand] a:hover { text-decoration-thickness: 2px; }
 
 /* --- Headings -------------------------------------------------------------- */

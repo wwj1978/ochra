@@ -9,5 +9,6 @@ export const getStaticPaths = () => (data.vcard ? [{ params: { card: data.card.f
 export const GET: APIRoute = ({ site }) => new Response(vcard({
   name: data.name, email: data.email, phone: data.phone, url: site,
   urls: data.card.urls, city: data.card.city, country: data.card.country, note: data.card.note,
+  org: data.card.org, kind: data.card.kind,
   photo: photo ? Buffer.from(photo, 'base64') : undefined,
 }));

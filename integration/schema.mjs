@@ -37,11 +37,13 @@ export const siteSchema = z.strictObject({
   phone: z.string().regex(/^(\+?[\d ]+)?$/, 'digits, spaces and a leading + only').default(''),
   vcard: z.boolean().default(false),
   index: z.boolean().default(true),
+  updated: z.iso.date('use YYYY-MM-DD').optional(),
   card: z.strictObject({
     fileName: z.string().regex(/^[a-z0-9-]+$/, 'lowercase letters, digits and "-"').default('contact'),
     photo: asset,
     urls: z.array(z.strictObject({ label: line, url: z.string().regex(/^https:\/\/[^\s\\]+$/, 'must start with https://') })).default([]),
     city: optionalLine, country: optionalLine, note: optionalLine,
+    org: optionalLine, kind: z.enum(['home', 'work']).default('home'),
   }).prefault({}),
   photo: asset,
   logo: asset,

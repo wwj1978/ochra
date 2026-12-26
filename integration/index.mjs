@@ -19,6 +19,14 @@ const PAGES = {
 const COMPONENTS = ['Head', 'HeadExtra', 'Header', 'Home', 'NotFound', 'Footer'];
 const own = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url));
 
+// Icons found in public/, in the order a browser should read them: the last suitable one wins.
+const ICONS = [
+  ['favicon.ico', { rel: 'icon', href: '/favicon.ico', sizes: 'any' }],
+  ['favicon-32.png', { rel: 'icon', href: '/favicon-32.png', type: 'image/png', sizes: '32x32' }],
+  ['favicon.svg', { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' }],
+  ['apple-touch-icon.png', { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }],
+];
+
 // Font files per family used by a brand; unused families are not shipped.
 const FONTS = {
   '--ochra-family-grotesk': '@fontsource-variable/bricolage-grotesque/wght.css',
@@ -44,12 +52,13 @@ async function smallJpeg(file) {
 
 /** Modules generated from the site's own files. */
 function virtualModules(root, brand, styles, site, enabled, urls, components, ownHomes, cardPhoto) {
+  const icons = ICONS.filter(([file]) => file === 'favicon.svg' || existsSync(join(root, 'public', file))).map(([, tag]) => tag);
   const fonts = Object.entries(FONTS)
     .filter(([family]) => family.endsWith('mono') || Object.values(brand.type ?? {}).some((v) => String(v).includes(family)))
     .map(([, file]) => `import ${JSON.stringify(fileURLToPath(import.meta.resolve(file)))};`);
   const siteCss = join(root, 'src/styles/site.css');
   const modules = {
-    'virtual:ochra/site': `export default ${JSON.stringify(site)};\nexport const brandName = ${JSON.stringify(brand.name)};\nexport const enabled = ${JSON.stringify(enabled)};\nexport const urls = ${JSON.stringify(urls)};\nexport const ownHomes = ${JSON.stringify(ownHomes ?? null)};\nexport const appearance = ${JSON.stringify(appearance(brand, site))};`,
+    'virtual:ochra/site': `export default ${JSON.stringify(site)};\nexport const brandName = ${JSON.stringify(brand.name)};\nexport const enabled = ${JSON.stringify(enabled)};\nexport const urls = ${JSON.stringify(urls)};\nexport const ownHomes = ${JSON.stringify(ownHomes ?? null)};\nexport const icons = ${JSON.stringify(icons)};\nexport const appearance = ${JSON.stringify(appearance(brand, site))};`,
     'virtual:ochra/styles': [
       ...fonts,
       `import ${JSON.stringify(own('system/ochra.css'))};`,

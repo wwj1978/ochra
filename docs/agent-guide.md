@@ -33,8 +33,9 @@ In `npm run dev`, restart after changing a file that the module reads.
 | `name` | yes | |
 | `email`, `phone` | | empty string hides it |
 | `content.<lang>.notFoundDescription` | | meta description of the 404 page |
+| `updated` | | date of the last content change (`YYYY-MM-DD`), used as `lastmod` in the sitemap |
 | `vcard` | | `true` builds `/contact.vcf` |
-| `card` | | contact card extras: `fileName`, `photo` (file in `src/assets/`), `urls` (`label`, `url`), `city`, `country`, `note` |
+| `card` | | contact card extras: `fileName`, `photo` (file in `src/assets/`), `urls` (`label`, `url`), `city`, `country`, `note`, `org`, `kind` (`home`, `work`) |
 | `index` | | `false` asks search engines not to index the site; no sitemap |
 | `photo`, `logo` | | file names in `src/assets/`; the logo is decorative because the name follows it |
 | `image` | | file name in `public/`, shown when the link is shared |
@@ -119,6 +120,13 @@ A contact card from your own data: `import { vcard } from '@wwj1978/ochra/vcard'
 `src/pages/me.vcf.ts` (switch the built-in one off with `pages: { vcard: false }`).
 
 Search engine verification files (`google….html`, `yandex_….html`) in `public/` are not audited.
+
+Icons: `favicon.svg`, and if present in `public/` also `favicon.ico`, `favicon-32.png` and
+`apple-touch-icon.png`, are linked in `<head>`.
+
+Pages of your own: content goes into `<main class="page">`, a narrow column. For full width override `.page`
+in `src/styles/site.css` (and do not use that class name for anything else). `style="…"` attributes and
+`<style>` blocks stop the build (the CSP blocks them): use classes. 404 pages carry no sharing metadata.
 
 Headers: security headers are generated. Allow an external source with
 `ochra({ csp: { 'frame-src': ['https://www.youtube-nocookie.com'] } })` and tell the owner why.

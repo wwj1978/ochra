@@ -69,6 +69,15 @@ try {
     console.log('browser checks passed');
   }
 
+  // The check must see a skip link that becomes unreadable when focused.
+  if (process.env.OCHRA_BROWSER) {
+    mkdirSync(join(site, 'src/styles'), { recursive: true });
+    writeFileSync(join(site, 'src/styles/site.css'), '.skip-link { background: var(--ds-accent); color: var(--ds-accent); }\n');
+    run(site, 'npm', 'run', 'build');
+    fails(/skip link: axe color-contrast/, 'npx', 'ochra', 'check', '--browser');
+    rmSync(join(site, 'src/styles/site.css'));
+  }
+
   // A site can override a component and switch a page off.
   mkdirSync(join(site, 'src/components'), { recursive: true });
   writeFileSync(join(site, 'src/components/Footer.astro'), '<footer class="own">mine</footer>\n');
@@ -115,7 +124,9 @@ try {
   // Own home pages in two languages, extra head tags, a richer contact card, a verification file.
   data.index = true;
   data.content.en.notFoundDescription = 'Nothing lives here';
-  data.card = { fileName: 'jan', photo: 'me.jpg', city: 'Town', note: 'Zażółć gęślą jaźń '.repeat(6), urls: [{ label: 'Blog', url: 'https://example.com/blog' }] };
+  data.updated = '2026-01-31';
+  writeFileSync(join(site, 'public/favicon.ico'), 'x');
+  data.card = { fileName: 'jan', photo: 'me.jpg', city: 'Town', note: 'Zażółć gęślą jaźń '.repeat(6), urls: [{ label: 'Blog', url: 'https://example.com/blog' }], org: 'Some Company', kind: 'work' };
   save(data);
   writeFileSync(join(site, 'public/google0123456789abcdef.html'), 'google-site-verification: google0123456789abcdef.html\n');
   writeFileSync(join(site, 'src/components/Extra.astro'), '<link rel="apple-touch-icon" href="/icon.png" />\n');
@@ -126,11 +137,14 @@ try {
   run(site, 'npm', 'run', 'build');
   assert.match(read('pl.html'), /hreflang="en" href="https:\/\/example\.com\/"[\s\S]*og:locale:alternate/);
   assert.match(read('pl.html'), /apple-touch-icon[\s\S]*name="author"/);
-  assert.match(read('sitemap.xml'), /<loc>https:\/\/example\.com\/pl<\/loc><xhtml:link/);
+  assert.match(read('sitemap.xml'), /<loc>https:\/\/example\.com\/pl<\/loc><lastmod>[^<]*<\/lastmod><xhtml:link/);
   assert.match(read('404.html'), /content="Nothing lives here"/);
   const card = read('jan.vcf');
   assert.match(card, /PHOTO;ENCODING=b;TYPE=JPEG:/);
   assert.match(card, /item1\.X-ABLabel:Blog/);
+  assert.match(card, /ORG:Some Company[\s\S]*TYPE=INTERNET,WORK,PREF[\s\S]*ADR;TYPE=WORK/);
+  assert.match(read('sitemap.xml'), /<lastmod>2026-01-31<\/lastmod>/);
+  assert.match(read('pl.html'), /favicon\.ico[\s\S]*favicon\.svg/);
   assert.ok(card.split('\r\n').every((l) => Buffer.byteLength(l) <= 75), 'vCard lines are folded');
   assert.match(read('_headers'), /\/jan\.vcf/);
 

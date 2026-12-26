@@ -4,6 +4,17 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [1.0.0-alpha.5] - 2026-12-26
+
+### Added
+- `org` and `kind` for the contact card (#8)
+- Icons found in `public/` are linked in the right order (#9). A site that added them itself should remove its own tags.
+- `updated` in the site data becomes `lastmod` in the sitemap (#10)
+
+### Fixed
+- A site's own link class now wins over the brand link colour; the browser check measures the focused skip link (#11)
+
+
 ## [1.0.0-alpha.4] - 2026-12-26
 
 ### Added
