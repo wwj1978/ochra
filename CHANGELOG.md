@@ -4,6 +4,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Changed
+- Agent guide: a complete `site.json` example, contact card details, system libraries for browser checks
+
 ## [1.0.0-alpha.5] - 2026-12-26
 
 ### Added

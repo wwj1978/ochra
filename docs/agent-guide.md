@@ -23,6 +23,30 @@ A site that already keeps its content elsewhere uses `src/data/site.mjs` instead
 its default export is the same object, built from the site's own files. Keep one of the two, not both.
 In `npm run dev`, restart after changing a file that the module reads.
 
+A complete example with two languages and a contact card:
+
+```json
+{
+  "url": "https://example.com",
+  "languages": ["en", "pl"],
+  "name": "Alex Example",
+  "email": "hello@example.com",
+  "vcard": true,
+  "card": { "fileName": "alex", "city": "Springfield", "urls": [{ "label": "Blog", "url": "https://blog.example.com/" }] },
+  "content": {
+    "en": {
+      "headline": "I repair old bicycles.",
+      "description": "Alex Example repairs old bicycles and writes down how it is done, step by step.",
+      "links": [{ "title": "Blog", "url": "https://blog.example.com/", "profile": true }]
+    },
+    "pl": {
+      "headline": "Naprawiam stare rowery.",
+      "description": "Alex Example naprawia stare rowery i opisuje krok po kroku, jak to się robi.",
+      "links": [{ "title": "Blog", "url": "https://blog.example.com/", "profile": true }]
+    }
+  }
+}
+```
 
 | Field | Required | Meaning |
 |---|---|---|
@@ -34,11 +58,11 @@ In `npm run dev`, restart after changing a file that the module reads.
 | `email`, `phone` | | empty string hides it |
 | `content.<lang>.notFoundDescription` | | meta description of the 404 page |
 | `updated` | | date of the last content change (`YYYY-MM-DD`), used as `lastmod` in the sitemap |
-| `vcard` | | `true` builds `/contact.vcf` |
-| `card` | | contact card extras: `fileName`, `photo` (file in `src/assets/`), `urls` (`label`, `url`), `city`, `country`, `note`, `org`, `kind` (`home`, `work`) |
+| `vcard` | | `true` builds `/contact.vcf`, or `/<card.fileName>.vcf` |
+| `card` | | contact card extras: `fileName`, `photo` (file in `src/assets/`), `urls` (`label`, `url`), `city`, `country`, `note`, `org`, `kind` (`home`, `work`). `fileName` has no extension. The site address is added to the card by itself; the other values are the same for every language |
 | `index` | | `false` asks search engines not to index the site; no sitemap |
 | `photo`, `logo` | | file names in `src/assets/`; the logo is decorative because the name follows it |
-| `image` | | file name in `public/`, shown when the link is shared |
+| `image` | | file name in `public/`, shown when the link is shared. Without it the build only warns |
 | `content.<code>.headline` | yes | one sentence |
 | `content.<code>.description` | yes | 50-160 characters |
 | `content.<code>.title` | | page title, up to 65 characters; if missing: "name — headline", or the name alone when that is over 65 characters |
@@ -145,6 +169,9 @@ Browser checks (layout at four widths, both themes, target sizes, CSP, axe):
 npm i --no-save playwright@1 @axe-core/playwright@4 && npx playwright install chromium
 npm run check:browser
 ```
+
+On Linux, Chromium may also need system libraries: `npx playwright install --with-deps chromium` (asks for
+administrator rights).
 
 Then look at the site with `npm run preview`. Stop it when done (Ctrl+C; if it runs in the background,
 `npx astro preview stop`). Say what you could not check.
