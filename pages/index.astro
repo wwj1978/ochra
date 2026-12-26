@@ -1,0 +1,7 @@
+---
+import Layout from '../components/Layout.astro';
+import Home from 'virtual:ochra/components/Home';
+import { defaultLang } from '../lib/site';
+const lang = defaultLang;
+---
+<Layout lang={lang}><Home lang={lang} /></Layout>

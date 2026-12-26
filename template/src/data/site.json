@@ -1,0 +1,22 @@
+{
+  "url": "https://example.com",
+  "type": "person",
+  "languages": ["en"],
+  "theme": "system",
+  "name": "Your Name",
+  "email": "hello@example.com",
+  "phone": "",
+  "vcard": false,
+  "photo": "",
+  "logo": "",
+  "image": "",
+  "content": {
+    "en": {
+      "headline": "What you do, in one sentence",
+      "description": "A short description used by search engines and link previews.",
+      "meta": ["Role", "City"],
+      "photoAlt": "",
+      "links": [{ "title": "Project or profile", "url": "https://example.com", "note": "What is there" }]
+    }
+  }
+}

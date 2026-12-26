@@ -1,0 +1,20 @@
+{
+  "name": "my-site",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "ochra check",
+    "check:browser": "ochra check --browser"
+  },
+  "dependencies": {
+    "@wwj1978/ochra": "__OCHRA_SPEC__",
+    "astro": "7.5.3"
+  }
+}

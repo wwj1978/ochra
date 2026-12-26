@@ -1,0 +1,18 @@
+/* Page layout. In a cascade layer, so a site's own unlayered CSS always wins. */
+@layer ochra {
+  body { margin: 0; min-height: 100vh; }
+  .page { overflow-wrap: anywhere; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-space-8); max-width: var(--ds-width-narrow); margin: 0 auto; padding: var(--ds-space-7) var(--ds-space-5); }
+  .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-space-4); }
+  .stack > * { margin: 0; }
+  .stack h1, .stack h2, .stack p { overflow-wrap: anywhere; }
+  /* Width comes from CSS and height from the image attributes, so space is reserved before it loads. */
+  .photo { width: 100%; height: auto; border-radius: var(--ds-radius); }
+  .photo--portrait { max-width: min(18rem, 30vh); }
+  .site-logo { height: 3rem; width: auto; max-width: 100%; object-fit: contain; justify-self: start; }
+  .languages { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--ds-space-4); max-width: var(--ds-width-narrow); margin: 0 auto; padding: var(--ds-space-4) var(--ds-space-5) 0; }
+  .languages a, .contact-link { display: inline-flex; align-items: center; min-height: 2.75rem; min-width: 2.75rem; }
+  .contact-link { justify-self: start; max-width: 100%; }
+  .actions { justify-self: start; }
+  .skip-link { position: absolute; left: var(--ds-space-4); top: -10rem; display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 var(--ds-space-4); background: var(--ds-surface); }
+  .skip-link:focus { top: var(--ds-space-4); }
+}

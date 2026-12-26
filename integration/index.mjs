@@ -1,0 +1,125 @@
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { checkFiles } from '../lib/check.mjs';
+import { generate } from '../lib/theme.mjs';
+import { auditDirectory } from './audit.mjs';
+import { headers } from './headers.mjs';
+import { parseSite } from './schema.mjs';
+
+const PAGES = {
+  home: [['/', 'index.astro'], ['/[lang]', '[lang]/index.astro']],
+  notFound: [['/404', '404.astro'], ['/[lang]/404', '[lang]/404.astro']],
+  sitemap: [['/sitemap.xml', 'sitemap.xml.ts']],
+  robots: [['/robots.txt', 'robots.txt.ts']],
+  llms: [['/llms.txt', 'llms.txt.ts']],
+  vcard: [['/[card].vcf', '[card].vcf.ts']],
+};
+const COMPONENTS = ['Head', 'Header', 'Home', 'NotFound', 'Footer'];
+const own = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url));
+
+// Font files per family used by a brand; unused families are not shipped.
+const FONTS = {
+  '--ochra-family-grotesk': '@fontsource-variable/bricolage-grotesque/wght.css',
+  '--ochra-family-serif': '@fontsource-variable/newsreader/opsz.css',
+  '--ochra-family-mono': '@fontsource/ibm-plex-mono/500.css',
+};
+
+/** Modules generated from the site's own files. */
+function virtualModules(root, brand, styles, site, enabled, components) {
+  const fonts = Object.entries(FONTS)
+    .filter(([family]) => family.endsWith('mono') || Object.values(brand.type ?? {}).some((v) => String(v).includes(family)))
+    .map(([, file]) => `import ${JSON.stringify(fileURLToPath(import.meta.resolve(file)))};`);
+  const siteCss = join(root, 'src/styles/site.css');
+  const modules = {
+    'virtual:ochra/site': `export default ${JSON.stringify(site)};\nexport const brandName = ${JSON.stringify(brand.name)};\nexport const enabled = ${JSON.stringify(enabled)};`,
+    'virtual:ochra/styles': [
+      ...fonts,
+      `import ${JSON.stringify(own('system/ochra.css'))};`,
+      `import ${JSON.stringify(own('system/layout.css'))};`,
+      `import 'virtual:ochra/brand.css';`,
+      existsSync(siteCss) ? `import ${JSON.stringify(siteCss)};` : '',
+    ].join('\n'),
+    'virtual:ochra/brand.css': styles,
+  };
+  for (const name of COMPONENTS) {
+    const file = components[name] ? join(root, components[name]) : own(`components/${name}.astro`);
+    if (!existsSync(file)) throw new Error(`ochra({ components.${name} }): ${file} does not exist`);
+    modules[`virtual:ochra/components/${name}`] = `export { default } from ${JSON.stringify(file)};`;
+  }
+  return {
+    name: 'ochra:virtual',
+    resolveId: (id) => (id in modules ? `\0${id}` : undefined),
+    load: (id) => (id.startsWith('\0virtual:ochra/') ? modules[id.slice(1)] : undefined),
+  };
+}
+
+/**
+ * @param {{ pages?: Record<string, boolean>, components?: Record<string, string>, csp?: Record<string, string[]> }} [options]
+ */
+export default function ochra(options = {}) {
+  const { pages = {}, components = {}, csp = {}, ...unknown } = options;
+  if (Object.keys(unknown).length) throw new Error(`ochra(): unknown option "${Object.keys(unknown).join(', ')}". Use: pages, components, csp`);
+  const enabled = Object.fromEntries(Object.keys(PAGES).map((name) => [name, pages[name] !== false]));
+  for (const [given, allowed] of [[pages, Object.keys(PAGES)], [components, COMPONENTS]]) {
+    for (const key of Object.keys(given)) if (!allowed.includes(key)) throw new Error(`ochra(): unknown option "${key}". Use: ${allowed.join(', ')}`);
+  }
+  let root;
+  let command;
+  // In a build, print what is wrong and stop; a stack trace only hides the message.
+  const guard = async (logger, work) => {
+    try {
+      return await work();
+    } catch (error) {
+      if (command !== 'build') throw error;
+      logger.error(error.message);
+      process.exit(1);
+    }
+  };
+  return {
+    name: 'ochra',
+    hooks: {
+      'astro:config:setup': async ({ command: current, config, injectRoute, updateConfig, addWatchFile, logger }) => {
+        command = current;
+        root = fileURLToPath(config.root);
+        const siteFile = join(root, 'src/data/site.json');
+        const brandFile = join(root, 'brand/brand.mjs');
+        const named = (file, work) => Promise.resolve().then(work).catch((error) => { throw new Error(`${file}: ${error.message}`); });
+        const { site, brand, styles } = await guard(logger, async () => {
+          const site = await named('src/data/site.json', () => parseSite(JSON.parse(readFileSync(siteFile, 'utf8'))));
+          const { default: brand } = await named('brand/brand.mjs', () => import(`${pathToFileURL(brandFile)}?t=${Date.now()}`));
+          const styles = await named('brand/brand.mjs', () => generate(brand));
+          const problems = checkFiles(root, site);
+          if (problems.length) throw new Error(problems.join('\n  '));
+          return { site, brand, styles };
+        });
+        addWatchFile(siteFile);
+        addWatchFile(brandFile);
+
+        for (const [name, routes] of Object.entries(PAGES)) {
+          if (!enabled[name]) continue;
+          for (const [pattern, file] of routes) injectRoute({ pattern, entrypoint: own(`pages/${file}`), prerender: true });
+        }
+        updateConfig({
+          site: site.url,
+          trailingSlash: 'never',
+          // "preserve" gives /en and en/404.html, which Cloudflare Pages picks up.
+          build: { format: 'preserve', inlineStylesheets: 'never' },
+          vite: {
+            plugins: [virtualModules(root, brand, styles, site, enabled, components)],
+            build: { assetsInlineLimit: 0 },
+            ssr: { noExternal: ['@wwj1978/ochra'] },
+          },
+        });
+      },
+      'astro:build:done': async ({ dir, logger }) => {
+        await guard(logger, () => {
+          const out = fileURLToPath(dir);
+          const ownHeaders = join(root, 'public/_headers');
+          writeFileSync(join(out, '_headers'), headers(csp, existsSync(ownHeaders) ? readFileSync(ownHeaders, 'utf8') : '', enabled));
+          auditDirectory(out, (message) => logger.warn(message));
+        });
+      },
+    },
+  };
+}

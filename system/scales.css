@@ -1,0 +1,28 @@
+/* Ochra · scales shared by every brand. Colours live in brand files. */
+:root {
+  /* Spacing, 4px base */
+  --ds-space-1: 0.25rem;
+  --ds-space-2: 0.5rem;
+  --ds-space-3: 0.75rem;
+  --ds-space-4: 1rem;
+  --ds-space-5: 1.5rem;
+  --ds-space-6: 2rem;
+  --ds-space-7: 3rem;
+  --ds-space-8: 4rem;
+  --ds-space-9: 6rem;
+
+  /* Motion */
+  --ds-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ds-dur-1: 120ms;
+  --ds-dur-2: 220ms;
+  --ds-dur-3: 420ms;
+
+  /* Widths */
+  --ds-measure: 65ch;
+  --ds-width-narrow: 36rem;
+  --ds-width-page: 72rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --ds-dur-1: 0ms; --ds-dur-2: 0ms; --ds-dur-3: 0ms; }
+}

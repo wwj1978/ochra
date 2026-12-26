@@ -1,0 +1,8 @@
+---
+import Layout from '../../components/Layout.astro';
+import Home from 'virtual:ochra/components/Home';
+import { languages } from '../../lib/site';
+export const getStaticPaths = () => languages.slice(1).map((lang) => ({ params: { lang } }));
+const lang = Astro.params.lang!;
+---
+<Layout lang={lang}><Home lang={lang} /></Layout>

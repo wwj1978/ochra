@@ -1,0 +1,48 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import site from 'virtual:ochra/site';
+import { content, enabled, entities } from '../lib/site';
+
+interface Props { lang: string }
+const { lang } = Astro.props;
+const text = content(lang);
+
+const assets = import.meta.glob<{ default: ImageMetadata }>('/src/assets/*.{jpg,jpeg,png,webp,avif,svg}', { eager: true });
+const asset = (key: 'photo' | 'logo') => {
+  if (!site[key]) return undefined;
+  const found = assets[`/src/assets/${site[key]}`]?.default;
+  if (!found) throw new Error(`site.json: ${key}: src/assets/${site[key]} does not exist`);
+  return found;
+};
+const photo = asset('photo');
+const logo = asset('logo');
+---
+<header class="stack">
+  {logo && <img class="site-logo" src={logo.src} width={logo.width} height={logo.height} alt="" />}
+  {photo && <Image src={photo} alt={text.photoAlt} width={640} widths={[320, 640, 1280]} sizes="(max-width: 36rem) 100vw, 36rem" loading="eager" fetchpriority="high" class={photo.height >= photo.width ? 'photo photo--portrait' : 'photo'} />}
+  {text.meta.length > 0 && <p class="ds-meta">{text.meta.map((item) => <span>{item}</span>)}</p>}
+  <h1 class="ds-h1">{site.name}</h1>
+  <p class="ds-lead">{text.headline}</p>
+</header>
+
+{text.links.length > 0 && (
+  <section class="stack" aria-labelledby="links">
+    <h2 class="ds-h3" id="links">{text.linksTitle}</h2>
+    {text.links.map((link) => (
+      <a class="ds-link-row ds-link-row--plain" href={link.url}>
+        <span class="ds-link-row__title">{link.title}{link.note && <span class="ds-link-row__note">{link.note}</span>}</span>
+        <span class="ds-link-row__arrow" aria-hidden="true">→</span>
+      </a>
+    ))}
+  </section>
+)}
+
+{(site.email || site.phone) && (
+  <section class="stack" aria-labelledby="contact">
+    <h2 class="ds-h3" id="contact">{text.contactTitle}</h2>
+    {site.email && <Fragment set:html={`<a class="contact-link" href="${entities(`mailto:${site.email}`)}">${entities(site.email)}</a>`} />}
+    {site.phone && <a class="contact-link" href={`tel:${site.phone.replaceAll(' ', '')}`}>{site.phone}</a>}
+    {site.vcard && enabled.vcard && <a class="ds-button ds-button--ghost actions" href="/contact.vcf">{text.contactSave}</a>}
+  </section>
+)}

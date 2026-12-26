@@ -1,0 +1,73 @@
+{
+  "name": "@wwj1978/ochra",
+  "version": "1.0.0-alpha.1",
+  "description": "Accessible design system and starter for static sites on Cloudflare Pages, built to be driven by AI coding agents.",
+  "license": "MIT",
+  "author": "WWj1978",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wwj1978/ochra.git"
+  },
+  "type": "module",
+  "private": true,
+  "bin": {
+    "ochra": "bin/ochra.mjs"
+  },
+  "exports": {
+    ".": "./integration/index.mjs",
+    "./ochra.css": "./system/ochra.css",
+    "./theme": "./lib/theme.mjs",
+    "./components/*": "./components/*",
+    "./package.json": "./package.json",
+    "./site": "./lib/site.ts"
+  },
+  "files": [
+    "bin",
+    "brands",
+    "components",
+    "docs",
+    "integration",
+    "lib",
+    "pages",
+    "prompts",
+    "system",
+    "template",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "CONTRIBUTING.md"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "test:e2e": "node test/e2e.mjs",
+    "brand": "node bin/ochra.mjs brand brands/starter.mjs",
+    "scan": "node test/scan.mjs",
+    "check": "npm test && npm run scan && npm run test:e2e"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "5.3.0",
+    "@fontsource-variable/newsreader": "5.3.0",
+    "@fontsource/ibm-plex-mono": "5.3.0",
+    "parse5": "^8.0.0"
+  },
+  "peerDependencies": {
+    "astro": "^7.5.3",
+    "playwright": "^1.50.0",
+    "@axe-core/playwright": "^4.10.0"
+  },
+  "peerDependenciesMeta": {
+    "playwright": {
+      "optional": true
+    },
+    "@axe-core/playwright": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.0",
+    "astro": "7.5.3",
+    "playwright": "^1.50.0"
+  }
+}

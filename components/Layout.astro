@@ -1,0 +1,25 @@
+---
+import 'virtual:ochra/styles';
+import site, { brandName } from 'virtual:ochra/site';
+import Head from 'virtual:ochra/components/Head';
+import Header from 'virtual:ochra/components/Header';
+import Footer from 'virtual:ochra/components/Footer';
+import { content } from '../lib/site';
+
+interface Props { lang: string; notFound?: boolean; title?: string; description?: string }
+const { lang, notFound = false, title, description } = Astro.props;
+---
+<!doctype html>
+<html lang={lang} data-brand={brandName} data-theme={site.theme === 'system' ? undefined : site.theme}>
+  <head>
+    <Head lang={lang} notFound={notFound} title={title} description={description} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{content(lang).skip}</a>
+    {!notFound && <Header lang={lang} />}
+    <main id="main" class="page" tabindex="-1">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+  </body>
+</html>

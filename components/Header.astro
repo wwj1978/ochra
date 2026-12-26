@@ -1,0 +1,11 @@
+---
+import { content, home, homeLanguages } from '../lib/site';
+
+interface Props { lang: string }
+const { lang } = Astro.props;
+---
+{homeLanguages.length > 1 && (
+  <nav class="languages" aria-label={content(lang).languagesLabel}>
+    {homeLanguages.filter((l) => l !== lang).map((l) => <a href={home(l)} hreflang={l} lang={l}>{content(l).languageName}</a>)}
+  </nav>
+)}

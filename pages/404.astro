@@ -1,0 +1,7 @@
+---
+import Layout from '../components/Layout.astro';
+import NotFound from 'virtual:ochra/components/NotFound';
+import { defaultLang } from '../lib/site';
+const lang = defaultLang;
+---
+<Layout lang={lang} notFound><NotFound lang={lang} /></Layout>

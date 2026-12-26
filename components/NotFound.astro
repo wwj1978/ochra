@@ -1,0 +1,10 @@
+---
+import { content, home } from '../lib/site';
+
+interface Props { lang: string }
+const { lang } = Astro.props;
+---
+<div class="stack">
+  <h1 class="ds-h1">{content(lang).notFoundTitle}</h1>
+  <a class="ds-button actions" href={home(lang)}>{content(lang).notFoundBack}</a>
+</div>
