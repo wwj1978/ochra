@@ -15,7 +15,7 @@ const PAGES = {
   llms: [['/llms.txt', 'llms.txt.ts']],
   vcard: [['/[card].vcf', '[card].vcf.ts']],
 };
-const COMPONENTS = ['Head', 'Header', 'Home', 'NotFound', 'Footer'];
+const COMPONENTS = ['Head', 'HeadExtra', 'Header', 'Home', 'NotFound', 'Footer'];
 const own = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url));
 
 // Font files per family used by a brand; unused families are not shipped.
@@ -34,14 +34,21 @@ function appearance(brand, site) {
   return follows ? { scheme: 'light dark', light: background('light'), dark: background('dark') } : { scheme: base, only: background(base) };
 }
 
+/** A copy for the contact card: turned upright, 480px at most, without metadata. */
+async function smallJpeg(file) {
+  const { default: sharp } = await import('sharp');
+  const data = await sharp(file).rotate().resize({ width: 480, height: 480, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 78 }).toBuffer();
+  return data.toString('base64');
+}
+
 /** Modules generated from the site's own files. */
-function virtualModules(root, brand, styles, site, enabled, urls, components) {
+function virtualModules(root, brand, styles, site, enabled, urls, components, ownHomes, cardPhoto) {
   const fonts = Object.entries(FONTS)
     .filter(([family]) => family.endsWith('mono') || Object.values(brand.type ?? {}).some((v) => String(v).includes(family)))
     .map(([, file]) => `import ${JSON.stringify(fileURLToPath(import.meta.resolve(file)))};`);
   const siteCss = join(root, 'src/styles/site.css');
   const modules = {
-    'virtual:ochra/site': `export default ${JSON.stringify(site)};\nexport const brandName = ${JSON.stringify(brand.name)};\nexport const enabled = ${JSON.stringify(enabled)};\nexport const urls = ${JSON.stringify(urls)};\nexport const appearance = ${JSON.stringify(appearance(brand, site))};`,
+    'virtual:ochra/site': `export default ${JSON.stringify(site)};\nexport const brandName = ${JSON.stringify(brand.name)};\nexport const enabled = ${JSON.stringify(enabled)};\nexport const urls = ${JSON.stringify(urls)};\nexport const ownHomes = ${JSON.stringify(ownHomes ?? null)};\nexport const appearance = ${JSON.stringify(appearance(brand, site))};`,
     'virtual:ochra/styles': [
       ...fonts,
       `import ${JSON.stringify(own('system/ochra.css'))};`,
@@ -50,6 +57,7 @@ function virtualModules(root, brand, styles, site, enabled, urls, components) {
       existsSync(siteCss) ? `import ${JSON.stringify(siteCss)};` : '',
     ].join('\n'),
     'virtual:ochra/brand.css': styles,
+    'virtual:ochra/card-photo': `export default ${JSON.stringify(cardPhoto)};`,
   };
   for (const name of COMPONENTS) {
     const file = components[name] ? join(root, components[name]) : own(`components/${name}.astro`);
@@ -67,17 +75,19 @@ function virtualModules(root, brand, styles, site, enabled, urls, components) {
  * @param {{ pages?: Record<string, boolean>, components?: Record<string, string>, csp?: Record<string, string[]> }} [options]
  */
 export default function ochra(options = {}) {
-  const { pages = {}, components = {}, csp = {}, urls = 'clean', ...unknown } = options;
-  if (Object.keys(unknown).length) throw new Error(`ochra(): unknown option "${Object.keys(unknown).join(', ')}". Use: pages, components, csp, urls`);
+  const { pages = {}, components = {}, csp = {}, urls = 'clean', homeLanguages: ownHomes, ...unknown } = options;
+  if (Object.keys(unknown).length) throw new Error(`ochra(): unknown option "${Object.keys(unknown).join(', ')}". Use: pages, components, csp, urls, homeLanguages`);
   if (!['clean', 'directory'].includes(urls)) throw new Error('ochra({ urls }): use "clean" (/about) or "directory" (/about/)');
   const wanted = Object.fromEntries(Object.keys(PAGES).map((name) => [name, pages[name] !== false]));
   let enabled = wanted;
   for (const [given, allowed] of [[pages, Object.keys(PAGES)], [components, COMPONENTS]]) {
     for (const key of Object.keys(given)) if (!allowed.includes(key)) throw new Error(`ochra(): unknown option "${key}". Use: ${allowed.join(', ')}`);
   }
+  if (ownHomes && (wanted.home || !Array.isArray(ownHomes))) throw new Error('ochra({ homeLanguages }): a list of the languages your own home pages cover; only with pages: { home: false }');
   let root;
   let languages = [];
   let index = true;
+  let cardName = 'contact';
   let command;
   // In a build, print what is wrong and stop; a stack trace only hides the message.
   const guard = async (logger, work) => {
@@ -98,21 +108,23 @@ export default function ochra(options = {}) {
         const siteFile = join(root, 'src/data/site.json');
         const brandFile = join(root, 'brand/brand.mjs');
         const named = (file, work) => Promise.resolve().then(work).catch((error) => { throw new Error(`${file}: ${error.message}`); });
-        const { site, brand, styles } = await guard(logger, async () => {
+        const { site, brand, styles, cardPhoto } = await guard(logger, async () => {
           const site = await named('src/data/site.json', () => parseSite(JSON.parse(readFileSync(siteFile, 'utf8'))));
           const { default: brand } = await named('brand/brand.mjs', () => import(`${pathToFileURL(brandFile)}?t=${Date.now()}`));
           const styles = await named('brand/brand.mjs', () => generate(brand));
           const problems = checkFiles(root, site);
           if (problems.length) throw new Error(problems.join('\n  '));
-          return { site, brand, styles };
+          if (ownHomes && (!ownHomes.includes(site.languages[0]) || ownHomes.some((lang) => !site.languages.includes(lang)))) {
+            throw new Error(`ochra({ homeLanguages }): use languages from site.json, including "${site.languages[0]}"`);
+          }
+          const cardPhoto = site.vcard && site.card.photo ? await named(`site.json: card.photo "${site.card.photo}"`, () => smallJpeg(join(root, 'src/assets', site.card.photo))) : '';
+          return { site, brand, styles, cardPhoto };
         });
         // A site that asks not to be indexed gets no sitemap.
         enabled = { ...wanted, sitemap: wanted.sitemap && site.index };
         languages = site.languages;
-        // A site that asks not to be indexed gets no sitemap.
-        enabled = { ...wanted, sitemap: wanted.sitemap && site.index };
-        languages = site.languages;
         index = site.index;
+        cardName = site.card.fileName;
         addWatchFile(siteFile);
         addWatchFile(brandFile);
 
@@ -126,7 +138,7 @@ export default function ochra(options = {}) {
           trailingSlash: urls === 'directory' ? 'always' : 'never',
           build: { format: urls === 'directory' ? 'directory' : 'preserve', inlineStylesheets: 'never' },
           vite: {
-            plugins: [virtualModules(root, brand, styles, site, enabled, urls, components)],
+            plugins: [virtualModules(root, brand, styles, site, enabled, urls, components, ownHomes && site.languages.filter((l) => ownHomes.includes(l)), cardPhoto)],
             build: { assetsInlineLimit: 0 },
             ssr: { noExternal: ['@wwj1978/ochra'] },
           },
@@ -140,8 +152,14 @@ export default function ochra(options = {}) {
             const nested = join(out, lang, '404', 'index.html');
             if (existsSync(nested)) renameSync(nested, join(out, lang, '404.html'));
           }
+          for (const lang of ownHomes ?? []) {
+            const path = lang === languages[0] ? '' : lang;
+            if (![join(path, 'index.html'), `${path}.html`].some((file) => existsSync(join(out, file)))) {
+              throw new Error(`ochra({ homeLanguages }): there is no home page for "${lang}"`);
+            }
+          }
           const ownHeaders = join(root, 'public/_headers');
-          writeFileSync(join(out, '_headers'), headers(csp, existsSync(ownHeaders) ? readFileSync(ownHeaders, 'utf8') : '', enabled, index));
+          writeFileSync(join(out, '_headers'), headers(csp, existsSync(ownHeaders) ? readFileSync(ownHeaders, 'utf8') : '', enabled, index, cardName));
           auditDirectory(out, (message) => logger.warn(message));
         });
       },

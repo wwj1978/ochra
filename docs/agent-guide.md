@@ -27,7 +27,9 @@ Ask in one message. Do not guess and do not invent.
 | `theme` | | `system` (default), `light`, `dark` |
 | `name` | yes | |
 | `email`, `phone` | | empty string hides it |
+| `content.<lang>.notFoundDescription` | | meta description of the 404 page |
 | `vcard` | | `true` builds `/contact.vcf` |
+| `card` | | contact card extras: `fileName`, `photo` (file in `src/assets/`), `urls` (`label`, `url`), `city`, `country`, `note` |
 | `index` | | `false` asks search engines not to index the site; no sitemap |
 | `photo`, `logo` | | file names in `src/assets/`; the logo is decorative because the name follows it |
 | `image` | | file name in `public/`, shown when the link is shared |
@@ -100,6 +102,18 @@ for a page of your own.
 
 Addresses: `ochra({ urls: 'clean' })` (default) gives `/about`; `urls: 'directory'` gives `/about/`.
 When moving an existing site, keep the form its links already use.
+
+Own home pages in several languages: `ochra({ pages: { home: false }, homeLanguages: ['en', 'pl'] })` with
+`src/pages/index.astro` and `src/pages/pl.astro`. This gives `hreflang`, the language switch and the sitemap.
+For other translated pages pass `alternates={{ en: '/prices', pl: '/pl/cennik' }}` to `Layout`.
+
+Tags in `<head>`: `<link slot="head" …>` inside `Layout`, or for every page `components: { HeadExtra }`.
+`HeadExtra` and `Footer` receive `lang` and `notFound`.
+
+A contact card from your own data: `import { vcard } from '@wwj1978/ochra/vcard'` in an endpoint such as
+`src/pages/me.vcf.ts` (switch the built-in one off with `pages: { vcard: false }`).
+
+Search engine verification files (`google….html`, `yandex_….html`) in `public/` are not audited.
 
 Headers: security headers are generated. Allow an external source with
 `ochra({ csp: { 'frame-src': ['https://www.youtube-nocookie.com'] } })` and tell the owner why.

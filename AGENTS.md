@@ -11,7 +11,7 @@
 - Public repository: no personal data, private domains, secrets or third-party assets.
 - Keep it generic. Nothing in `system/` or `template/` may assume a particular owner.
 - Rules, rendering and checks live in the package; a site holds only data and choices.
-- Add a runtime dependency only with a written reason (now: fonts, and `parse5` for the HTML audit).
+- Add a runtime dependency only with a written reason (now: fonts, `parse5` for the HTML audit, and `sharp` to strip metadata from the contact card photo).
 - Every user-visible change goes into `CHANGELOG.md`. Decisions go into `docs/decisions/`.
 - After changing `brands/starter.mjs` run `npm run brand`.
 - Before committing: `npm run check` (needs Node 24 and network access).

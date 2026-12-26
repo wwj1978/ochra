@@ -3,6 +3,8 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { auditHtml } from '../integration/audit.mjs';
 import { headers } from '../integration/headers.mjs';
+import { isPage } from '../integration/audit.mjs';
+import { vcard } from '../lib/vcard.mjs';
 import { hasGps } from '../lib/check.mjs';
 
 const page = (body, head = '') => `<!doctype html><html lang="en"><head><meta name="viewport" content="x"><title>T</title>
@@ -30,4 +32,18 @@ test('no page or component hard-codes a colour', () => {
   for (const file of ['system/components.css', 'system/layout.css']) {
     assert.doesNotMatch(readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'), /#[0-9a-f]{3,8}\b|rgb\(/i, file);
   }
+});
+
+test('verification files of search engines are not audited as pages', () => {
+  assert.equal(isPage('google0123456789abcdef.html'), false);
+  assert.equal(isPage('google.html'), true);
+  assert.equal(isPage('index.html'), true);
+});
+
+test('vCard: values cannot add lines, long lines are folded', () => {
+  const card = vcard({ name: 'Ann Lee', note: 'a\r\nEND:VCARD', urls: [{ label: 'x', url: 'https://a.example/\r\nBAD:1' }], city: 'ż'.repeat(80) });
+  const lines = card.split('\r\n');
+  assert.ok(!lines.some((l) => l.startsWith('BAD')), card);
+  assert.equal(lines.filter((l) => l === 'END:VCARD').length, 1);
+  assert.ok(lines.every((l) => Buffer.byteLength(l) <= 75));
 });

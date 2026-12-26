@@ -43,6 +43,6 @@ const logo = asset('logo');
     <h2 class="ds-h3" id="contact">{text.contactTitle}</h2>
     {site.email && <Fragment set:html={`<a class="contact-link" href="${entities(`mailto:${site.email}`)}">${entities(site.email)}</a>`} />}
     {site.phone && <a class="contact-link" href={`tel:${site.phone.replaceAll(' ', '')}`}>{site.phone}</a>}
-    {site.vcard && enabled.vcard && <a class="ds-button ds-button--ghost actions" href="/contact.vcf">{text.contactSave}</a>}
+    {site.vcard && enabled.vcard && <a class="ds-button ds-button--ghost actions" href={`/${site.card.fileName}.vcf`}>{text.contactSave}</a>}
   </section>
 )}

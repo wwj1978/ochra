@@ -10,12 +10,16 @@ interface Props {
   imageAlt?: string;
   type?: string;                           // og:type
   jsonLd?: Record<string, unknown>;        // replaces the default structured data
+  alternates?: Record<string, string>;     // the same page in other languages, this one included: { en: '/prices', pl: '/pl/cennik' }
 }
-const { lang, notFound = false, title: ownTitle, description: ownDescription, image: ownImage, imageAlt, type = 'website', jsonLd: ownJsonLd } = Astro.props;
+const { lang, notFound = false, title: ownTitle, description: ownDescription, image: ownImage, imageAlt, type = 'website', jsonLd: ownJsonLd, alternates: ownAlternates } = Astro.props;
 const text = content(lang);
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/(\/index)?\/?$/, '') || '/';
 const isHome = path === (home(lang).replace(/\/$/, '') || '/');
-const description = ownDescription ?? text.description;
+const alternates = ownAlternates
+  ?? (isHome && homeLanguages.length > 1 ? Object.fromEntries(homeLanguages.map((l) => [l, home(l)])) : {});
+const locales: Record<string, string> = { pl: 'pl_PL', en: 'en_GB', de: 'de_DE', fr: 'fr_FR', es: 'es_ES', it: 'it_IT' };
+const description = ownDescription ?? (notFound ? text.notFoundDescription : undefined) ?? text.description;
 const full = `${site.name} — ${text.headline}`;
 const lost = `${text.notFoundTitle} — ${site.name}`;
 const title = notFound ? (lost.length <= 65 ? lost : text.notFoundTitle)
@@ -24,7 +28,7 @@ const url = new URL(urls === 'directory' && path !== '/' ? `${path}/` : path, As
 const shared = ownImage ?? (site.image ? `/${site.image}` : undefined);
 const image = shared ? new URL(typeof shared === 'string' ? shared : shared.src, Astro.site) : undefined;
 const size = typeof shared === 'object' ? shared.attributes : undefined;
-const locale = { pl: 'pl_PL', en: 'en_GB', de: 'de_DE', fr: 'fr_FR', es: 'es_ES', it: 'it_IT' }[lang];
+const locale = locales[lang];
 const assets = import.meta.glob<{ default: ImageMetadata }>('/src/assets/*.{jpg,jpeg,png,webp,avif}', { eager: true });
 const photo = site.photo ? assets[`/src/assets/${site.photo}`]?.default : undefined;
 // A resized copy: the original file, with its metadata, is never published.
@@ -55,14 +59,15 @@ const jsonLd = JSON.stringify(ownJsonLd ?? {
 {!notFound && (
   <Fragment>
     <link rel="canonical" href={url} />
-    {isHome && homeLanguages.length > 1 && homeLanguages.map((l) => <link rel="alternate" hreflang={l} href={new URL(home(l), Astro.site)} />)}
-    {isHome && homeLanguages.length > 1 && <link rel="alternate" hreflang="x-default" href={new URL(home(defaultLang), Astro.site)} />}
+    {Object.entries(alternates).map(([l, href]) => <link rel="alternate" hreflang={l} href={new URL(href, Astro.site)} />)}
+    {alternates[defaultLang] && <link rel="alternate" hreflang="x-default" href={new URL(alternates[defaultLang], Astro.site)} />}
     <meta property="og:type" content={type} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={url} />
     <meta property="og:site_name" content={site.name} />
     {locale && <meta property="og:locale" content={locale} />}
+    {Object.keys(alternates).filter((l) => l !== lang && locales[l]).map((l) => <meta property="og:locale:alternate" content={locales[l]} />)}
     {image && <meta property="og:image" content={image} />}
     {size?.width && <meta property="og:image:width" content={String(size.width)} />}
     {size?.height && <meta property="og:image:height" content={String(size.height)} />}

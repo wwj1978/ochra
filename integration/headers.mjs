@@ -4,7 +4,7 @@ const BASE = {
 };
 
 /** Cloudflare Pages `_headers`. `extra` adds CSP sources; `own` is the site's public/_headers. */
-export function headers(extra = {}, own = '', enabled = {}, index = true) {
+export function headers(extra = {}, own = '', enabled = {}, index = true, card = 'contact') {
   const csp = { ...BASE };
   for (const [directive, sources] of Object.entries(extra)) {
     if (!Array.isArray(sources)) throw new Error(`ochra({ csp }): "${directive}" must be a list of sources`);
@@ -24,9 +24,9 @@ ${index ? '' : '  X-Robots-Tag: noindex, nofollow\n'}  X-Content-Type-Options: n
   Strict-Transport-Security: max-age=31536000
   Content-Security-Policy: ${policy}; upgrade-insecure-requests
 ${enabled.vcard === false ? '' : `
-/contact.vcf
+/${card}.vcf
   Content-Type: text/vcard; charset=utf-8
-  Content-Disposition: attachment; filename="contact.vcf"
+  Content-Disposition: attachment; filename="${card}.vcf"
   X-Robots-Tag: noindex
 `}${enabled.llms === false ? '' : `
 /llms.txt

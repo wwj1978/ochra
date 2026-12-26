@@ -4,8 +4,21 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [1.0.0-alpha.3] - 2026-12-26
+
 ### Added
+- `homeLanguages` option and `alternates` on `Layout`: language versions for pages of your own (#3)
+- `head` slot on `Layout`, `HeadExtra` component, `notFound` passed to `Footer` (#4)
+- Contact card extras in `site.json` (`card`) and `@wwj1978/ochra/vcard` for own data (#5)
+- `hreflang` links in the built-in sitemap
+- `notFoundDescription` for the 404 page (#6)
 - Issue forms and a documented path for requesting missing features
+
+### Fixed
+- Search engine verification files in `public/` no longer fail the build (#1)
+- The 44x44 check accepts a small element whose clickable area is large enough (#2)
+
+
 
 ## [1.0.0-alpha.2] - 2026-12-26
 

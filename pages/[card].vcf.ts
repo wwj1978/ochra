@@ -1,22 +1,13 @@
 import type { APIRoute } from 'astro';
 import data from 'virtual:ochra/site';
+import photo from 'virtual:ochra/card-photo';
+import { vcard } from '../lib/vcard.mjs';
 
 // Built only when "vcard" is true in site.json.
-export const getStaticPaths = () => (data.vcard ? [{ params: { card: 'contact' } }] : []);
+export const getStaticPaths = () => (data.vcard ? [{ params: { card: data.card.fileName } }] : []);
 
-const escape = (value: string) => value.replace(/[\\;,]/g, '\\$&').replace(/\r\n|\r|\n/g, '\\n');
-
-export const GET: APIRoute = ({ site }) => {
-  const parts = data.name.trim().split(/\s+/);
-  const family = parts.length > 1 ? parts.pop()! : '';
-  const lines = [
-    'BEGIN:VCARD', 'VERSION:3.0',
-    `N:${escape(family)};${escape(parts.join(' '))};;;`,
-    `FN:${escape(data.name)}`,
-    data.email && `EMAIL;TYPE=INTERNET:${escape(data.email)}`,
-    data.phone && `TEL:${escape(data.phone)}`,
-    `URL:${site}`,
-    'END:VCARD', '',
-  ];
-  return new Response(lines.filter((line) => line !== false && line !== undefined).join('\r\n'));
-};
+export const GET: APIRoute = ({ site }) => new Response(vcard({
+  name: data.name, email: data.email, phone: data.phone, url: site,
+  urls: data.card.urls, city: data.card.city, country: data.card.country, note: data.card.note,
+  photo: photo ? Buffer.from(photo, 'base64') : undefined,
+}));

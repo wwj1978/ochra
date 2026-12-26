@@ -41,10 +41,13 @@ export function auditHtml(html) {
   return { errors, warnings };
 }
 
+/** Search engine ownership files are copied from public/ as they are; they are not pages. */
+export const isPage = (file) => file.endsWith('.html') && !/(^|[\\/])(google|yandex_)[0-9a-f]{16}\.html$/.test(file);
+
 export function auditDirectory(dir, log) {
   const failed = [];
   for (const entry of readdirSync(dir, { recursive: true, withFileTypes: true })) {
-    if (!entry.isFile() || !entry.name.endsWith('.html')) continue;
+    if (!entry.isFile() || !isPage(entry.name)) continue;
     const file = join(entry.parentPath, entry.name);
     const { errors, warnings } = auditHtml(readFileSync(file, 'utf8'));
     for (const warning of warnings) log(`${relative(dir, file)}: ${warning}`);

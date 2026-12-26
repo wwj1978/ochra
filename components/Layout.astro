@@ -2,6 +2,7 @@
 import 'virtual:ochra/styles';
 import site, { brandName } from 'virtual:ochra/site';
 import Head from 'virtual:ochra/components/Head';
+import HeadExtra from 'virtual:ochra/components/HeadExtra';
 import Header from 'virtual:ochra/components/Header';
 import Footer from 'virtual:ochra/components/Footer';
 import { content } from '../lib/site';
@@ -10,6 +11,7 @@ interface Props {
   lang: string; notFound?: boolean; title?: string; description?: string;
   image?: string | { src: string; attributes?: { width?: number; height?: number } };
   imageAlt?: string; type?: string; jsonLd?: Record<string, unknown>;
+  alternates?: Record<string, string>;
 }
 const { lang, notFound = false, ...head } = Astro.props;
 ---
@@ -17,6 +19,8 @@ const { lang, notFound = false, ...head } = Astro.props;
 <html lang={lang} data-brand={brandName} data-theme={site.theme === 'system' ? undefined : site.theme}>
   <head>
     <Head lang={lang} notFound={notFound} {...head} />
+    <HeadExtra lang={lang} notFound={notFound} />
+    <slot name="head" />
   </head>
   <body>
     <a class="skip-link" href="#main">{content(lang).skip}</a>
@@ -24,6 +28,6 @@ const { lang, notFound = false, ...head } = Astro.props;
     <main id="main" class="page" tabindex="-1">
       <slot />
     </main>
-    <Footer lang={lang} />
+    <Footer lang={lang} notFound={notFound} />
   </body>
 </html>
