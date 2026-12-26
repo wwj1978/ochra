@@ -99,6 +99,19 @@ try {
     return /public\/missing\.jpg does not exist/.test(out) && !/^\s+at /m.test(out);
   });
 
+  // Printed addresses keep their trailing slash, and a site can stay out of search engines.
+  delete data.image;
+  data.index = false;
+  save(data);
+  writeFileSync(join(site, 'astro.config.mjs'), "import { defineConfig } from 'astro/config';\nimport ochra from '@wwj1978/ochra';\nexport default defineConfig({ integrations: [ochra({ urls: 'directory', csp: { 'media-src': ['https://media.example.com'] } })] });\n");
+  run(site, 'npm', 'run', 'build');
+  assert.match(read('prices/index.html'), /rel="canonical" href="https:\/\/example\.com\/prices\/"/);
+  assert.match(read('prices/index.html'), /name="robots" content="noindex, nofollow"/);
+  assert.match(read('_headers'), /X-Robots-Tag: noindex, nofollow[\s\S]*media-src 'self' https:\/\/media\.example\.com/);
+  read('pl/index.html');
+  read('pl/404.html');
+  assert.ok(!existsSync(join(site, 'dist/sitemap.xml')));
+
   checkAudit();
   console.log('e2e passed');
 } finally {

@@ -28,6 +28,7 @@ Ask in one message. Do not guess and do not invent.
 | `name` | yes | |
 | `email`, `phone` | | empty string hides it |
 | `vcard` | | `true` builds `/contact.vcf` |
+| `index` | | `false` asks search engines not to index the site; no sitemap |
 | `photo`, `logo` | | file names in `src/assets/`; the logo is decorative because the name follows it |
 | `image` | | file name in `public/`, shown when the link is shared |
 | `content.<code>.headline` | yes | one sentence |
@@ -93,6 +94,12 @@ import Layout from '@wwj1978/ochra/components/Layout.astro';
   <h1 class="ds-h1">Prices</h1>
 </Layout>
 ```
+
+`Layout` also takes `image` (a path or a `getImage()` result), `imageAlt`, `type` (`og:type`) and `jsonLd`
+for a page of your own.
+
+Addresses: `ochra({ urls: 'clean' })` (default) gives `/about`; `urls: 'directory'` gives `/about/`.
+When moving an existing site, keep the form its links already use.
 
 Headers: security headers are generated. Allow an external source with
 `ochra({ csp: { 'frame-src': ['https://www.youtube-nocookie.com'] } })` and tell the owner why.

@@ -6,13 +6,17 @@ import Header from 'virtual:ochra/components/Header';
 import Footer from 'virtual:ochra/components/Footer';
 import { content } from '../lib/site';
 
-interface Props { lang: string; notFound?: boolean; title?: string; description?: string }
-const { lang, notFound = false, title, description } = Astro.props;
+interface Props {
+  lang: string; notFound?: boolean; title?: string; description?: string;
+  image?: string | { src: string; attributes?: { width?: number; height?: number } };
+  imageAlt?: string; type?: string; jsonLd?: Record<string, unknown>;
+}
+const { lang, notFound = false, ...head } = Astro.props;
 ---
 <!doctype html>
 <html lang={lang} data-brand={brandName} data-theme={site.theme === 'system' ? undefined : site.theme}>
   <head>
-    <Head lang={lang} notFound={notFound} title={title} description={description} />
+    <Head lang={lang} notFound={notFound} {...head} />
   </head>
   <body>
     <a class="skip-link" href="#main">{content(lang).skip}</a>

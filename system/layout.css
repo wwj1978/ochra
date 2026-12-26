@@ -1,7 +1,7 @@
 /* Page layout. In a cascade layer, so a site's own unlayered CSS always wins. */
 @layer ochra {
   body { margin: 0; min-height: 100vh; }
-  .page { overflow-wrap: anywhere; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-space-8); max-width: var(--ds-width-narrow); margin: 0 auto; padding: var(--ds-space-7) var(--ds-space-5); }
+  .page { overflow-wrap: anywhere; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-space-8); max-width: var(--ds-width-narrow); margin: 0 auto; padding: var(--ds-space-7) max(var(--ds-space-5), env(safe-area-inset-right, 0px)) var(--ds-space-7) max(var(--ds-space-5), env(safe-area-inset-left, 0px)); }
   .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-space-4); }
   .stack > * { margin: 0; }
   .stack h1, .stack h2, .stack p { overflow-wrap: anywhere; }

@@ -1,8 +1,8 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { checkFiles } from '../lib/check.mjs';
-import { generate } from '../lib/theme.mjs';
+import { colour, generate } from '../lib/theme.mjs';
 import { auditDirectory } from './audit.mjs';
 import { headers } from './headers.mjs';
 import { parseSite } from './schema.mjs';
@@ -25,14 +25,23 @@ const FONTS = {
   '--ochra-family-mono': '@fontsource/ibm-plex-mono/500.css',
 };
 
+/** Browser chrome colours: what the page will really look like. */
+function appearance(brand, site) {
+  const base = site.theme === 'system' ? brand.defaultMode ?? 'light' : site.theme;
+  // A light brand with the system theme follows the visitor; anything else is fixed.
+  const follows = site.theme === 'system' && base === 'light';
+  const background = (mode) => colour(brand, brand[mode].bg);
+  return follows ? { scheme: 'light dark', light: background('light'), dark: background('dark') } : { scheme: base, only: background(base) };
+}
+
 /** Modules generated from the site's own files. */
-function virtualModules(root, brand, styles, site, enabled, components) {
+function virtualModules(root, brand, styles, site, enabled, urls, components) {
   const fonts = Object.entries(FONTS)
     .filter(([family]) => family.endsWith('mono') || Object.values(brand.type ?? {}).some((v) => String(v).includes(family)))
     .map(([, file]) => `import ${JSON.stringify(fileURLToPath(import.meta.resolve(file)))};`);
   const siteCss = join(root, 'src/styles/site.css');
   const modules = {
-    'virtual:ochra/site': `export default ${JSON.stringify(site)};\nexport const brandName = ${JSON.stringify(brand.name)};\nexport const enabled = ${JSON.stringify(enabled)};`,
+    'virtual:ochra/site': `export default ${JSON.stringify(site)};\nexport const brandName = ${JSON.stringify(brand.name)};\nexport const enabled = ${JSON.stringify(enabled)};\nexport const urls = ${JSON.stringify(urls)};\nexport const appearance = ${JSON.stringify(appearance(brand, site))};`,
     'virtual:ochra/styles': [
       ...fonts,
       `import ${JSON.stringify(own('system/ochra.css'))};`,
@@ -58,13 +67,17 @@ function virtualModules(root, brand, styles, site, enabled, components) {
  * @param {{ pages?: Record<string, boolean>, components?: Record<string, string>, csp?: Record<string, string[]> }} [options]
  */
 export default function ochra(options = {}) {
-  const { pages = {}, components = {}, csp = {}, ...unknown } = options;
-  if (Object.keys(unknown).length) throw new Error(`ochra(): unknown option "${Object.keys(unknown).join(', ')}". Use: pages, components, csp`);
-  const enabled = Object.fromEntries(Object.keys(PAGES).map((name) => [name, pages[name] !== false]));
+  const { pages = {}, components = {}, csp = {}, urls = 'clean', ...unknown } = options;
+  if (Object.keys(unknown).length) throw new Error(`ochra(): unknown option "${Object.keys(unknown).join(', ')}". Use: pages, components, csp, urls`);
+  if (!['clean', 'directory'].includes(urls)) throw new Error('ochra({ urls }): use "clean" (/about) or "directory" (/about/)');
+  const wanted = Object.fromEntries(Object.keys(PAGES).map((name) => [name, pages[name] !== false]));
+  let enabled = wanted;
   for (const [given, allowed] of [[pages, Object.keys(PAGES)], [components, COMPONENTS]]) {
     for (const key of Object.keys(given)) if (!allowed.includes(key)) throw new Error(`ochra(): unknown option "${key}". Use: ${allowed.join(', ')}`);
   }
   let root;
+  let languages = [];
+  let index = true;
   let command;
   // In a build, print what is wrong and stop; a stack trace only hides the message.
   const guard = async (logger, work) => {
@@ -93,6 +106,13 @@ export default function ochra(options = {}) {
           if (problems.length) throw new Error(problems.join('\n  '));
           return { site, brand, styles };
         });
+        // A site that asks not to be indexed gets no sitemap.
+        enabled = { ...wanted, sitemap: wanted.sitemap && site.index };
+        languages = site.languages;
+        // A site that asks not to be indexed gets no sitemap.
+        enabled = { ...wanted, sitemap: wanted.sitemap && site.index };
+        languages = site.languages;
+        index = site.index;
         addWatchFile(siteFile);
         addWatchFile(brandFile);
 
@@ -102,11 +122,11 @@ export default function ochra(options = {}) {
         }
         updateConfig({
           site: site.url,
-          trailingSlash: 'never',
-          // "preserve" gives /en and en/404.html, which Cloudflare Pages picks up.
-          build: { format: 'preserve', inlineStylesheets: 'never' },
+          // clean: /en and en.html; directory: /en/ and en/index.html. Printed addresses must not change.
+          trailingSlash: urls === 'directory' ? 'always' : 'never',
+          build: { format: urls === 'directory' ? 'directory' : 'preserve', inlineStylesheets: 'never' },
           vite: {
-            plugins: [virtualModules(root, brand, styles, site, enabled, components)],
+            plugins: [virtualModules(root, brand, styles, site, enabled, urls, components)],
             build: { assetsInlineLimit: 0 },
             ssr: { noExternal: ['@wwj1978/ochra'] },
           },
@@ -115,8 +135,13 @@ export default function ochra(options = {}) {
       'astro:build:done': async ({ dir, logger }) => {
         await guard(logger, () => {
           const out = fileURLToPath(dir);
+          // Cloudflare Pages looks for <lang>/404.html, not <lang>/404/index.html.
+          for (const lang of languages) {
+            const nested = join(out, lang, '404', 'index.html');
+            if (existsSync(nested)) renameSync(nested, join(out, lang, '404.html'));
+          }
           const ownHeaders = join(root, 'public/_headers');
-          writeFileSync(join(out, '_headers'), headers(csp, existsSync(ownHeaders) ? readFileSync(ownHeaders, 'utf8') : '', enabled));
+          writeFileSync(join(out, '_headers'), headers(csp, existsSync(ownHeaders) ? readFileSync(ownHeaders, 'utf8') : '', enabled, index));
           auditDirectory(out, (message) => logger.warn(message));
         });
       },

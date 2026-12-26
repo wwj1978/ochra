@@ -17,7 +17,7 @@ test('audit finds broken markup', () => {
 
 test('headers: no unsafe-inline, extra sources are added, injection is refused', () => {
   assert.doesNotMatch(headers(), /unsafe-inline/);
-  assert.match(headers({ 'frame-src': ['https://video.example.com'] }), /frame-src https:\/\/video\.example\.com/);
+  assert.match(headers({ 'frame-src': ['https://video.example.com'] }), /frame-src 'self' https:\/\/video\.example\.com/);
   assert.throws(() => headers({ 'img-src': ['x; script-src *'] }));
 });
 

@@ -35,6 +35,7 @@ export const siteSchema = z.strictObject({
   email: z.union([z.literal(''), z.email()]).default(''),
   phone: z.string().regex(/^(\+?[\d ]+)?$/, 'digits, spaces and a leading + only').default(''),
   vcard: z.boolean().default(false),
+  index: z.boolean().default(true),
   photo: asset,
   logo: asset,
   image: asset,
