@@ -13,6 +13,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Fixed
 - A site's own link class now wins over the brand link colour; the browser check measures the focused skip link (#11)
+  Updating: link colours and underlines you wrote that were overridden until now take effect. Look at your links.
 
 
 ## [1.0.0-alpha.4] - 2026-12-26
