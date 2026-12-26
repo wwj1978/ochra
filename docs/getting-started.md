@@ -5,7 +5,7 @@ Requirements: Node 24, npm, a Git repository, a Cloudflare account.
 ## New site
 
 ```sh
-npm exec --yes --package=https://github.com/wwj1978/ochra/archive/refs/tags/v1.0.0-alpha.5.tar.gz -- ochra init .
+npm exec --yes --package=https://github.com/wwj1978/ochra/archive/refs/tags/v1.0.0.tar.gz -- ochra init .
 npm install
 npm run dev
 ```

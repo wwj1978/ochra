@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-26
+
+First stable release. From here on, breaking changes to options, site data and exports need a new major version.
+
 ### Changed
 - Agent guide: a complete `site.json` example, contact card details, system libraries for browser checks
 
