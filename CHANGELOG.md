@@ -2,6 +2,11 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [SemVer](https://semver.org).
 
+## [Unreleased]
+
+### Changed
+- CI workflows, including the one in the site template, use `actions/checkout` v7 and `actions/setup-node` v7 (Node 24). Existing sites update their workflow file by hand.
+
 ## [1.0.0-alpha.1] - 2026-12-26
 
 First public pre-release. Interfaces may still change before 1.0.0.
