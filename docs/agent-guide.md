@@ -129,6 +129,19 @@ a screen reader, Safari, a real phone.
 Show the result and ask for approval before committing or publishing. Then follow `deployment.md`.
 Dashboard and DNS steps belong to the owner unless they gave you access and asked you to do them.
 
+## When Ochra cannot do something
+
+1. First solve it in the site: brand, CSS, component override, own page, integration options.
+2. File a request when that is impossible, or when the workaround stops updates (for example a copied
+   `Head`). Problems with accessibility, SEO or security are always worth filing.
+3. Search [existing issues](https://github.com/wwj1978/ochra/issues) first.
+4. Draft the issue with the [feature or bug form](https://github.com/wwj1978/ochra/issues/new/choose):
+   need, what was tried, workaround, Ochra version. The repository is public: no names, domains or content.
+5. Show the draft to the owner and send it only after they agree.
+6. Mark the workaround in the site with a comment linking the issue, and remove it after updating.
+
+Report vulnerabilities privately (`SECURITY.md`), never as an issue.
+
 ## Never
 
 - Edit `node_modules` or copy the design system into the site

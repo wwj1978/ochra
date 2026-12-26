@@ -1,0 +1,26 @@
+name: Bug
+description: Ochra does not do what its documentation says
+title: "Bug: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: This repository is public. Leave out anything private. Report vulnerabilities through the Security tab, not here.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Smallest steps to reproduce
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Ochra version
+    validations:
+      required: true

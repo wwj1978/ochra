@@ -4,6 +4,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Added
+- Issue forms and a documented path for requesting missing features
+
 ## [1.0.0-alpha.2] - 2026-12-26
 
 ### Added

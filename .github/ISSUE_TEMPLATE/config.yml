@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/wwj1978/ochra/security/advisories/new
+    about: Report privately.

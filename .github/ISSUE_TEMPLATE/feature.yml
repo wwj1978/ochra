@@ -1,0 +1,43 @@
+name: Missing feature
+description: Something a site needs that Ochra cannot do, or only with a workaround that loses updates
+title: "Feature: "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: This repository is public. Leave out names, domains, addresses, content and anything private.
+  - type: textarea
+    id: need
+    attributes:
+      label: What is needed and why
+      description: The goal of the visitor or owner, not only the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: What was tried
+      description: Brand, CSS, component override, own page, integration options.
+    validations:
+      required: true
+  - type: textarea
+    id: workaround
+    attributes:
+      label: Current workaround and its cost
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed interface
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [accessibility, SEO, security, layout and styles, content model, checks, developer experience, other]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Ochra version
+    validations:
+      required: true
