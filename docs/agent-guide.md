@@ -19,6 +19,11 @@ Ask in one message. Do not guess and do not invent.
 
 ## 2. Content: `src/data/site.json`
 
+A site that already keeps its content elsewhere uses `src/data/site.mjs` instead, so nothing is written twice:
+its default export is the same object, built from the site's own files. Keep one of the two, not both.
+In `npm run dev`, restart after changing a file that the module reads.
+
+
 | Field | Required | Meaning |
 |---|---|---|
 | `url` | yes | `https://` address without a path |

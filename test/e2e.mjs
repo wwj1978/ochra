@@ -134,6 +134,15 @@ try {
   assert.ok(card.split('\r\n').every((l) => Buffer.byteLength(l) <= 75), 'vCard lines are folded');
   assert.match(read('_headers'), /\/jan\.vcf/);
 
+  // The data file may be a module that builds the data from the site's own content.
+  writeFileSync(join(site, 'src/data/own.json'), JSON.stringify(data));
+  writeFileSync(join(site, 'src/data/site.mjs'), "import { readFileSync } from 'node:fs';\nconst own = JSON.parse(readFileSync(new URL('./own.json', import.meta.url), 'utf8'));\nexport default { ...own, name: 'From A Module' };\n");
+  fails(/keep only one of/, 'npm', 'run', 'build');
+  rmSync(file());
+  run(site, 'npm', 'run', 'build');
+  assert.match(read('404.html'), /From A Module/);
+  fails(/site\.mjs still has the placeholder/, 'npm', 'run', 'check');
+
   checkAudit();
   console.log('e2e passed');
 } finally {

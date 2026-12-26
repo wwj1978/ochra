@@ -23,7 +23,7 @@ Dostępny design system i zestaw startowy dla stron na Cloudflare Pages, zaproje
 Wymaga Node 24.
 
 ```sh
-npm exec --yes --package=https://github.com/wwj1978/ochra/archive/refs/tags/v1.0.0-alpha.3.tar.gz -- ochra init .
+npm exec --yes --package=https://github.com/wwj1978/ochra/archive/refs/tags/v1.0.0-alpha.4.tar.gz -- ochra init .
 npm install
 npm run dev
 ```

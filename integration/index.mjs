@@ -2,6 +2,7 @@ import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { checkFiles } from '../lib/check.mjs';
+import { readSite, siteFile } from '../lib/site-data.mjs';
 import { colour, generate } from '../lib/theme.mjs';
 import { auditDirectory } from './audit.mjs';
 import { headers } from './headers.mjs';
@@ -105,11 +106,11 @@ export default function ochra(options = {}) {
       'astro:config:setup': async ({ command: current, config, injectRoute, updateConfig, addWatchFile, logger }) => {
         command = current;
         root = fileURLToPath(config.root);
-        const siteFile = join(root, 'src/data/site.json');
         const brandFile = join(root, 'brand/brand.mjs');
         const named = (file, work) => Promise.resolve().then(work).catch((error) => { throw new Error(`${file}: ${error.message}`); });
-        const { site, brand, styles, cardPhoto } = await guard(logger, async () => {
-          const site = await named('src/data/site.json', () => parseSite(JSON.parse(readFileSync(siteFile, 'utf8'))));
+        const { data, site, brand, styles, cardPhoto } = await guard(logger, async () => {
+          const data = siteFile(root);
+          const site = await named(data, async () => parseSite(await readSite(root, data)));
           const { default: brand } = await named('brand/brand.mjs', () => import(`${pathToFileURL(brandFile)}?t=${Date.now()}`));
           const styles = await named('brand/brand.mjs', () => generate(brand));
           const problems = checkFiles(root, site);
@@ -118,14 +119,14 @@ export default function ochra(options = {}) {
             throw new Error(`ochra({ homeLanguages }): use languages from site.json, including "${site.languages[0]}"`);
           }
           const cardPhoto = site.vcard && site.card.photo ? await named(`site.json: card.photo "${site.card.photo}"`, () => smallJpeg(join(root, 'src/assets', site.card.photo))) : '';
-          return { site, brand, styles, cardPhoto };
+          return { data, site, brand, styles, cardPhoto };
         });
         // A site that asks not to be indexed gets no sitemap.
         enabled = { ...wanted, sitemap: wanted.sitemap && site.index };
         languages = site.languages;
         index = site.index;
         cardName = site.card.fileName;
-        addWatchFile(siteFile);
+        addWatchFile(join(root, data));
         addWatchFile(brandFile);
 
         for (const [name, routes] of Object.entries(PAGES)) {

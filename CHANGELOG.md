@@ -4,6 +4,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [1.0.0-alpha.4] - 2026-12-26
+
+### Added
+- `src/data/site.mjs` as an alternative to `site.json`, for a site with its own content model (#7)
+
 ## [1.0.0-alpha.3] - 2026-12-26
 
 ### Added
